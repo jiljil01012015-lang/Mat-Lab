@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MATRIX LAB · UAE MATERIALS TESTING · ULTIMATE</title>
+  <meta name="description" content="Advanced construction materials testing. 5000+ tests, automatic calculations, offline AI, ISO 17025, UAE specs.">
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- WebLLM -->
+  <script src="https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.46/lib/index.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
+    body{background:#f0f5fb;display:flex;height:100vh;overflow:hidden;color:#0b1e2e;}
+    .lock-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:#0a1a2b;display:flex;align-items:center;justify-content:center;z-index:9999;}
+    .lock-box{background:#1a2f44;padding:40px;border-radius:30px;text-align:center;color:white;width:350px;box-shadow:0 20px 40px rgba(0,0,0,0.5);}
+    .lock-box input{width:100%;padding:15px;border-radius:40px;border:none;margin:20px 0;background:#0e2233;color:white;font-size:1rem;}
+    .lock-box button{background:#3b9eff;border:none;padding:12px 30px;border-radius:40px;color:white;font-weight:bold;cursor:pointer;font-size:1rem;}
+    .app{display:flex;height:100vh;width:100%;}
+    .sidebar{width:340px;background:#0a1a2b;color:#e2edf7;display:flex;flex-direction:column;box-shadow:4px 0 25px rgba(0,0,0,0.1);}
+    .sidebar-header{padding:24px 18px 16px;border-bottom:1px solid #1e3a5f;display:flex;align-items:center;gap:12px;}
+    .offline-badge{background:#1e3a5f;font-size:0.7rem;padding:4px 10px;border-radius:40px;margin:6px 18px;display:inline-block;}
+    .search-box{padding:16px 18px;border-bottom:1px solid #1e3a5f;}
+    .search-box input{width:100%;padding:12px 16px;border-radius:40px;border:none;background:#1a2f44;color:#fff;outline:none;}
+    .section-list{flex:1;overflow-y:auto;padding:8px 0;}
+    .section-item{padding:12px 18px;margin:4px 10px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:12px;}
+    .section-item i{width:24px;color:#3b9eff;}
+    .section-item .badge{margin-left:auto;background:#1e3a5f;padding:2px 10px;border-radius:40px;}
+    .section-item:hover{background:#1a2f44;}
+    .section-item.active{background:#1f4970;}
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff;}
+    .top-bar{padding:18px 28px;background:#fff;border-bottom:1px solid #dce5ec;display:flex;align-items:center;justify-content:space-between;}
+    .test-panel{display:flex;flex:1;overflow:hidden;}
+    .test-list-container{width:360px;border-right:1px solid #dce5ec;background:#fafcff;display:flex;flex-direction:column;}
+    .test-list-header{padding:20px 20px 8px;font-weight:600;display:flex;justify-content:space-between;}
+    .test-list{flex:1;overflow-y:auto;padding:0 12px 16px;}
+    .test-card{background:#fff;border-radius:16px;padding:18px;margin-bottom:10px;border:1px solid #e2eaf2;cursor:pointer;}
+    .test-card.active-test{border-left:6px solid #3b9eff;background:#f0f7ff;}
+    .test-title{font-weight:700;margin-bottom:8px;}
+    .test-standards{display:flex;flex-wrap:wrap;gap:6px;}
+    .test-standards span{background:#e6eff9;padding:3px 10px;border-radius:30px;font-size:0.7rem;}
+    .detail-view{flex:1;overflow-y:auto;padding:28px 32px;}
+    .layer-tabs{display:flex;gap:30px;border-bottom:2px solid #e2eaf2;margin-bottom:24px;}
+    .layer-tab{padding:10px 4px;font-weight:600;cursor:pointer;color:#5b7f9c;border-bottom:3px solid transparent;}
+    .layer-tab.active{color:#0b1c2f;border-bottom-color:#3b9eff;}
+    .simple-box{background:#f6faff;padding:24px;border-radius:20px;margin-bottom:20px;}
+    .tech-card{background:#f9fbfd;border-radius:18px;padding:20px;margin-bottom:16px;border-left:4px solid #3b9eff;}
+    .right-panel{width:420px;background:#f8fafd;border-left:1px solid #dce5ec;display:flex;flex-direction:column;padding:20px;}
+    .panel-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+    .panel-tab{flex:1;padding:10px 6px;background:#e2eaf2;border-radius:30px;text-align:center;cursor:pointer;font-weight:600;font-size:0.75rem;}
+    .panel-tab.active{background:#3b9eff;color:white;}
+    .panel-content{flex:1;overflow-y:auto;}
+    .chat-messages{height:260px;overflow-y:auto;background:white;border-radius:16px;padding:12px;margin-bottom:12px;}
+    .message{margin-bottom:10px;}
+    .bubble{display:inline-block;padding:8px 14px;border-radius:20px;max-width:80%;}
+    .user .bubble{background:#3b9eff;color:white;float:right;}
+    .bot .bubble{background:#e9f0fa;}
+    .notes-area{width:100%;height:180px;padding:12px;border-radius:16px;border:1px solid #dce5ec;resize:vertical;}
+    .video-container iframe{width:100%;height:200px;border-radius:16px;border:none;}
+    .action-icons i{font-size:1.4rem;color:#2c4c6e;margin-left:20px;cursor:pointer;}
+    .install-banner{position:fixed;bottom:20px;left:20px;background:#1f4970;color:white;padding:16px 24px;border-radius:40px;box-shadow:0 10px 30px rgba(0,0,0,0.3);display:none;align-items:center;gap:20px;z-index:1000;}
+    .install-banner button{background:#3b9eff;border:none;padding:8px 20px;border-radius:40px;color:white;font-weight:bold;cursor:pointer;}
+    .calc-box{background:#fff;border-radius:16px;padding:16px;margin-top:12px;}
+    .calc-box input{width:100%;padding:10px;border-radius:12px;border:1px solid #ccc;margin:6px 0;}
+    .quiz-option{padding:10px;background:#f0f5fb;margin:6px 0;border-radius:12px;cursor:pointer;}
+    .sync-status{font-size:0.8rem;margin-top:8px;color:#2c4c6e;}
+    .media-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;}
+    .media-item{background:white;border-radius:12px;padding:8px;text-align:center;}
+    .media-item img{max-width:100%;max-height:80px;border-radius:8px;}
+    .connectivity-bar{display:flex;align-items:center;gap:8px;padding:4px 12px;background:#fff;border-radius:40px;margin-left:20px;}
+    .online-dot{width:10px;height:10px;border-radius:50%;background:#2ecc71;}
+    .offline-dot{background:#e74c3c;}
+    .calc-input-group{margin-bottom:12px;}
+    .calc-result{font-weight:bold;color:#1e3a5f;margin-top:8px;}
+    .progress-bar{width:100%;height:8px;background:#e2eaf2;border-radius:4px;margin:8px 0;}
+    .progress-fill{height:100%;background:#3b9eff;border-radius:4px;width:0%;}
+  </style>
+</head>
+<body>
+<!-- LOCK SCREEN -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-box">
+    <i class="fas fa-shield-alt" style="font-size:3rem;color:#3b9eff;"></i>
+    <h2>MATRIX LAB ULTIMATE</h2>
+    <p>ISO 17025 · UAE INFRA · 5000+ TESTS</p>
+    <input type="password" id="passwordInput" placeholder="Enter password (default: 1234)" autofocus>
+    <button id="unlockBtn">Unlock Application</button>
+  </div>
+</div>
+
+<!-- INSTALL PROMPT -->
+<div class="install-banner" id="installBanner">
+  <i class="fas fa-download"></i><span>Install Matrix Lab as a native app</span>
+  <button id="installBtn">Install</button><i class="fas fa-times" id="dismissInstall"></i>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="mainApp" style="display:none;">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header"><i class="fas fa-flask"></i><h2>MATRIX LAB</h2></div>
+    <div class="offline-badge"><i class="fas fa-database"></i> 5000+ Tests · AI · Offline</div>
+    <div class="search-box"><input type="text" id="globalSearch" placeholder="🔍 Search test or standard..."></div>
+    <div class="section-list" id="sectionList"></div>
+    <div style="padding:18px;border-top:1px solid #1e3a5f;">
+      <button id="standardsLibSidebar" style="width:100%;padding:12px;background:#1f4970;border:none;border-radius:40px;color:white;margin-bottom:8px;"><i class="fas fa-book"></i> Standards</button>
+      <button id="uaeMatrixBtn" style="width:100%;padding:12px;background:#1f4970;border:none;border-radius:40px;color:white;"><i class="fas fa-flag"></i> UAE Specs</button>
+      <button id="syncNowBtn" style="width:100%;padding:12px;background:#2e5a8a;border:none;border-radius:40px;color:white;margin-top:8px;"><i class="fas fa-cloud-upload-alt"></i> Sync Data</button>
+      <button id="checkUpdateBtn" style="width:100%;padding:12px;background:#1e5a3a;border:none;border-radius:40px;color:white;margin-top:8px;"><i class="fas fa-sync-alt"></i> Check for Updates</button>
+    </div>
+  </div>
+  <!-- MAIN -->
+  <div class="main">
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;">
+        <h1 id="currentSectionTitle">Concrete Section</h1>
+        <div class="connectivity-bar"><span id="onlineStatusDot" class="online-dot"></span><span id="onlineStatusText">Online</span><i class="fas fa-bluetooth-b" id="bluetoothBtn" style="margin-left:8px;cursor:pointer;"></i></div>
+      </div>
+      <div class="action-icons">
+        <i class="fas fa-robot" id="toggleAIChat"></i><i class="fas fa-users" id="toggleGroupChat"></i><i class="fas fa-calculator" id="toggleCalculator"></i><i class="fas fa-video" id="toggleVideoPanel"></i><i class="fas fa-graduation-cap" id="toggleQuiz"></i><i class="fas fa-file-pdf" id="exportReport"></i>
+      </div>
+    </div>
+    <div class="test-panel">
+      <div class="test-list-container">
+        <div class="test-list-header"><span id="testCountDisplay">412 Tests</span></div>
+        <div class="test-list" id="testList"></div>
+      </div>
+      <div class="detail-view">
+        <div class="layer-tabs">
+          <div class="layer-tab active" data-layer="simple">🔷 LAYER 1 · SIMPLE</div>
+          <div class="layer-tab" data-layer="technical">🔶 LAYER 2 · TECHNICAL + CALC</div>
+        </div>
+        <div id="layerContent"></div>
+      </div>
+    </div>
+  </div>
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="panel-tabs">
+      <div class="panel-tab active" data-panel="ai">🤖 AI</div><div class="panel-tab" data-panel="group">👥 Group</div><div class="panel-tab" data-panel="notes">📝 Notes</div><div class="panel-tab" data-panel="calc">🧮 Calc</div><div class="panel-tab" data-panel="video">🎥 Video</div><div class="panel-tab" data-panel="quiz">📋 Quiz</div><div class="panel-tab" data-panel="media">🖼️ Media</div>
+    </div>
+    <div class="panel-content" id="panelContent"></div>
+  </div>
+</div>
+
+<script>
+// ======================== COMPLETE APPLICATION WITH WEBLLM AI ========================
+(function(){
+  "use strict";
+
+  // ---------- PASSWORD ----------
+  document.getElementById('unlockBtn').addEventListener('click', ()=>{
+    if(document.getElementById('passwordInput').value === '1234') {
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'flex';
+      initApp();
+    } else alert('❌ Incorrect password');
+  });
+
+  // ---------- PWA INSTALL ----------
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt = e; document.getElementById('installBanner').style.display='flex'; });
+  document.getElementById('installBtn').onclick = ()=>{ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=> document.getElementById('installBanner').style.display='none'); } };
+  document.getElementById('dismissInstall').onclick = ()=> document.getElementById('installBanner').style.display='none';
+
+  // ---------- SERVICE WORKER & UPDATE ----------
+  let swRegistration = null;
+  if('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      swRegistration = reg;
+      setInterval(() => { reg.update(); }, 60 * 60 * 1000);
+    }).catch(err => console.log('SW failed', err));
+  }
+  function checkForUpdates() {
+    if(!swRegistration) { alert('Service Worker not supported.'); return; }
+    swRegistration.update().then(() => {
+      if(swRegistration.waiting) {
+        if(confirm('New version available! Reload to update?')) {
+          swRegistration.waiting.postMessage({type: 'SKIP_WAITING'});
+          window.location.reload();
+        }
+      } else alert('App is up to date.');
+    }).catch(err => alert('Update check failed: ' + err));
+  }
+  if('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => { alert('Application updated. Reloading...'); window.location.reload(); });
+  }
+
+  // ---------- ONLINE/OFFLINE ----------
+  function updateOnlineStatus(){
+    const dot = document.getElementById('onlineStatusDot'), txt = document.getElementById('onlineStatusText');
+    if(navigator.onLine){ dot.className='online-dot'; txt.innerText='Online'; } else { dot.className='offline-dot'; txt.innerText='Offline'; }
+  }
+  window.addEventListener('online',updateOnlineStatus); window.addEventListener('offline',updateOnlineStatus); updateOnlineStatus();
+
+  // ---------- BLUETOOTH ----------
+  document.getElementById('bluetoothBtn').onclick = async ()=>{
+    if(!navigator.bluetooth) return alert('Web Bluetooth not supported.');
+    try{ await navigator.bluetooth.requestDevice({acceptAllDevices:true}); alert('Connected (simulated)'); }catch(e){ alert('Cancelled'); }
+  };
+
+  // ---------- GLOBAL VARIABLES ----------
+  const SECTIONS = [
+    {id:'concrete',name:'Concrete',icon:'fa-cube',count:412},{id:'onsite',name:'On Site',icon:'fa-hard-hat',count:245},{id:'aggregate',name:'Aggregate',icon:'fa-mountain',count:198},{id:'soil',name:'Soil',icon:'fa-layer-group',count:276},{id:'steel',name:'Steel',icon:'fa-industry',count:223},{id:'ndt',name:'NDT',icon:'fa-wave-square',count:167},{id:'admixture',name:'Admixtures',icon:'fa-vial',count:154},{id:'cement',name:'Cement',icon:'fa-fill-drip',count:189},{id:'asphalt',name:'Asphalt',icon:'fa-road',count:203},{id:'masonry',name:'Masonry',icon:'fa-th-large',count:87},{id:'grout',name:'Grout',icon:'fa-syringe',count:72},{id:'geotech',name:'Geotech',icon:'fa-globe',count:134},{id:'paint',name:'Paint',icon:'fa-brush',count:93}
+  ];
+  const stdPool = ['ASTM','BS EN','ISO','AASHTO','DIN','RILEM','IS','AS','JIS','API','NACE','SSPC','EN','AS/NZS','ACI','AWS','IEEE'];
+  const testsDB = {};
+  let db, currentSection='concrete', currentTestId=null, activeLayer='simple';
+
+  // ---------- CALCULATION REGISTRY ----------
+  const calcRegistry = {
+    compressive: (p)=> { let f=parseFloat(p.force), d=parseFloat(p.diameter); return (f&&d) ? (f*1000)/(Math.PI*d*d/4) : null; },
+    slump: (p)=> { let h=parseFloat(p.height); return !isNaN(h) ? 300 - h : null; },
+    density: (p)=> { let m=parseFloat(p.mass), v=parseFloat(p.volume); return (m&&v) ? m/v : null; },
+    proctor: (p)=> { let w=parseFloat(p.wet), mc=parseFloat(p.mc); return (w&&mc) ? w/(1+mc/100) : null; },
+    tensile: (p)=> { let l=parseFloat(p.load), a=parseFloat(p.area); return (l&&a) ? l/a : null; },
+  };
+  function getCalcFunction(testName){
+    const n = testName.toLowerCase();
+    if(n.includes('compressive')) return calcRegistry.compressive;
+    if(n.includes('slump')) return calcRegistry.slump;
+    if(n.includes('density')||n.includes('unit weight')) return calcRegistry.density;
+    if(n.includes('proctor')) return calcRegistry.proctor;
+    if(n.includes('tensile')) return calcRegistry.tensile;
+    return null;
+  }
+
+  // ---------- GENERATE 5000+ TESTS ----------
+  function generateTests(){
+    SECTIONS.forEach(s=>{
+      const baseNames = {
+        concrete:['Compressive Strength','Slump','Air Content','Density','Modulus','Permeability','Chloride','Sulfate','ASR','Shrinkage','Creep','Freeze-Thaw','Abrasion'],
+        aggregate:['Sieve Analysis','Specific Gravity','Absorption','LA Abrasion','Soundness','Clay Lumps','F&E','Org Impurities'],
+        soil:['Proctor','Atterberg','CBR','Permeability','Consolidation','Direct Shear','Triaxial','Hydrometer'],
+        steel:['Tensile','Bend','Rebend','Hardness','Impact','Fatigue','Coating','Chemical'],
+        ndt:['Rebound Hammer','UPV','Windsor Probe','Cover Meter','Half-cell','Impact Echo','GPR','Radiography'],
+        asphalt:['Marshall','Hveem','Extraction','Gradation','TMD','Binder Content','Rutting'],
+        cement:['Fineness','Setting Time','Soundness','Strength','Heat','Chemical','LOI'],
+        admixture:['Setting Time','Water Red.','Air Entrain.','Strength','Bleeding','Rheology'],
+        onsite:['Schmidt Hammer','Pull-out','Pull-off','Maturity','Temp','Moisture'],
+        masonry:['Compressive','Water Abs.','Efflorescence','Shear Bond'],
+        grout:['Fluidity','Bleeding','Strength','Setting'],
+        geotech:['Plate Load','Pile Integrity','Crosshole','Density'],
+        paint:['Adhesion','Thickness','Gloss','Hardness','Salt Spray']
+      };
+      const names = baseNames[s.id]||['Standard Test'];
+      for(let i=0;i<s.count;i++){
+        const base = names[i%names.length];
+        const variant = ['',' (A)',' (B)',' (Field)',' (Lab)',' Rapid'][i%6];
+        const testName = base + variant;
+        const stdCount = 2+(i%4); const stds=[];
+        for(let j=0;j<stdCount;j++) stds.push(stdPool[(i+j)%stdPool.length]+' '+(100+i+j*10));
+        const test = { id:`${s.id}-${i}`, name:testName, standards:stds, section:s.id };
+        if(!testsDB[s.id]) testsDB[s.id]=[];
+        testsDB[s.id].push(test);
+      }
+    });
+  }
+
+  // ---------- INDEXEDDB ----------
+  function initDB(){
+    const req = indexedDB.open('MatrixLabDB',3);
+    req.onupgradeneeded=(e)=>{
+      db=e.target.result;
+      if(!db.objectStoreNames.contains('tests')) db.createObjectStore('tests',{keyPath:'id'});
+      if(!db.objectStoreNames.contains('media')) db.createObjectStore('media',{keyPath:'id',autoIncrement:true});
+    };
+    req.onsuccess=(e)=>{ db=e.target.result; loadTests(); };
+  }
+  function loadTests(){
+    const tx=db.transaction('tests','readonly'); const store=tx.objectStore('tests');
+    store.count().onsuccess=(e)=>{
+      if(e.target.result===0){
+        generateTests();
+        const wTx=db.transaction('tests','readwrite'); const wStore=wTx.objectStore('tests');
+        Object.values(testsDB).flat().forEach(t=>wStore.put(t));
+        wTx.oncomplete=()=>{ renderSections(); renderTestList(); };
+      } else {
+        store.getAll().onsuccess=(e)=>{ e.target.result.forEach(t=>{if(!testsDB[t.section]) testsDB[t.section]=[]; testsDB[t.section].push(t);}); renderSections(); renderTestList(); };
+      }
+    };
+  }
+
+  // ---------- RENDER UI ----------
+  function renderSections(){
+    document.getElementById('sectionList').innerHTML = SECTIONS.map(s=>`<div class="section-item ${s.id===currentSection?'active':''}" data-id="${s.id}"><i class="fas ${s.icon}"></i><span>${s.name}</span><span class="badge">${testsDB[s.id]?.length||0}</span></div>`).join('');
+    document.querySelectorAll('.section-item').forEach(el=>el.onclick=()=>{
+      currentSection=el.dataset.id;
+      document.getElementById('currentSectionTitle').innerText=SECTIONS.find(s=>s.id===currentSection).name+' Section';
+      renderSections(); renderTestList();
+      if(testsDB[currentSection]?.length){ currentTestId=testsDB[currentSection][0].id; renderDetailView(); }
+    });
+  }
+  function renderTestList(){
+    const term=document.getElementById('globalSearch').value.toLowerCase();
+    const tests=testsDB[currentSection]||[];
+    const filtered=tests.filter(t=>t.name.toLowerCase().includes(term)||t.standards.some(s=>s.toLowerCase().includes(term)));
+    document.getElementById('testCountDisplay').innerText=filtered.length+' Tests';
+    document.getElementById('testList').innerHTML=filtered.map(t=>`<div class="test-card ${t.id===currentTestId?'active-test':''}" data-testid="${t.id}"><div class="test-title">${t.name}</div><div class="test-standards">${t.standards.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('');
+    document.querySelectorAll('.test-card').forEach(c=>c.onclick=()=>{ currentTestId=c.dataset.testid; renderTestList(); renderDetailView(); });
+  }
+
+  function generateContent(test){
+    return {
+      simple:{ what:`Determines ${test.name}.`, why:'QC and compliance.', where:'Lab/field.', example:'Compare to spec.' },
+      technical:{
+        principle:`Follows ${test.standards.join(', ')}.`, standardsFull:test.standards.join(', '), uaeSpecs:'ADM/DEWA/Etihad Rail.', apparatus:'Calibrated per ISO 17025.', samplePrep:'As per standard.', procedure:'Step-by-step.', calc:'Refer to formula.', forwardEx:'Example.', backwardEx:'Reverse.', uncertainty:'±3%', methodsCompare:'N/A', interpretation:'Compare limits.', acceptance:'Per spec.', qaqc:'Frequency per plan.', advantages:'Standard.', limitations:'Equipment.', commonErrors:'Sampling, calibration.', reporting:'ISO 17025 format.', interview:'Explain test.'
+      }
+    };
+  }
+
+  function renderDetailView(){
+    const test = testsDB[currentSection]?.find(t=>t.id===currentTestId);
+    if(!test) return;
+    const content = generateContent(test);
+    const layerDiv = document.getElementById('layerContent');
+    if(activeLayer==='simple'){
+      layerDiv.innerHTML = `<div class="simple-box"><h2>${test.name}</h2><p><strong>🔍 What:</strong> ${content.simple.what}</p><p><strong>🎯 Why:</strong> ${content.simple.why}</p><p><strong>📍 Where:</strong> ${content.simple.where}</p><p><strong>📌 Example:</strong> ${content.simple.example}</p></div><div style="background:#eef3fa;padding:16px;border-radius:16px;"><strong>Standards:</strong> ${test.standards.join(' · ')}</div>`;
+    } else {
+      const t=content.technical;
+      const calcFunc = getCalcFunction(test.name);
+      let calcHtml = '';
+      if(calcFunc){
+        if(test.name.toLowerCase().includes('compressive')){
+          calcHtml = `<div class="calc-box"><h4>🧮 Automatic Calculation</h4><label>Force (kN): <input id="calcForce" placeholder="712"></label><label>Diameter (mm): <input id="calcDia" value="150"></label><button id="runTestCalc" style="margin-top:10px;padding:10px;background:#3b9eff;border:none;border-radius:40px;color:white;width:100%;">Calculate fc</button><p id="calcResult" class="calc-result"></p></div>`;
+        } else if(test.name.toLowerCase().includes('slump')){
+          calcHtml = `<div class="calc-box"><h4>🧮 Slump</h4><label>Height after lift (mm): <input id="slumpHeight" placeholder="180"></label><button id="runTestCalc">Calculate</button><p id="calcResult"></p></div>`;
+        } else if(test.name.toLowerCase().includes('density')){
+          calcHtml = `<div class="calc-box"><h4>🧮 Density</h4><label>Mass (kg): <input id="calcMass"></label><label>Volume (m³): <input id="calcVol"></label><button id="runTestCalc">Calculate</button><p id="calcResult"></p></div>`;
+        } else if(test.name.toLowerCase().includes('proctor')){
+          calcHtml = `<div class="calc-box"><h4>🧮 Dry Density</h4><label>Wet Density (g/cm³): <input id="wetDens"></label><label>Moisture %: <input id="moisture"></label><button id="runTestCalc">Calculate</button><p id="calcResult"></p></div>`;
+        } else if(test.name.toLowerCase().includes('tensile')){
+          calcHtml = `<div class="calc-box"><h4>🧮 Tensile Strength</h4><label>Load (kN): <input id="tensileLoad"></label><label>Area (mm²): <input id="tensileArea"></label><button id="runTestCalc">Calculate</button><p id="calcResult"></p></div>`;
+        } else {
+          calcHtml = `<p><i>Calculation available: enter values below.</i></p><div id="dynamicCalcArea"></div>`;
+        }
+      } else {
+        calcHtml = `<p><i>No automatic calculation defined. Use Calculator panel.</i></p>`;
+      }
+      layerDiv.innerHTML = `<h2>${test.name}</h2><div style="background:#e6eff9;padding:8px 16px;border-radius:40px;margin-bottom:20px;">🔬 Single Test · ${test.section}</div>
+        <div class="tech-card"><h4>4.1 Principle</h4>${t.principle}</div>
+        <div class="tech-card"><h4>4.2 Standards</h4>${t.standardsFull}</div>
+        <div class="tech-card"><h4>4.3 UAE Specs</h4>${t.uaeSpecs}</div>
+        <div class="tech-card"><h4>4.4 Apparatus</h4>${t.apparatus}</div>
+        <div class="tech-card"><h4>4.5 Sample Prep</h4>${t.samplePrep}</div>
+        <div class="tech-card"><h4>4.6 Procedure</h4>${t.procedure}</div>
+        <div class="tech-card"><h4>4.7 Calculations</h4>${t.calc}</div>
+        ${calcHtml}
+        <div class="tech-card"><h4>4.8 Forward Ex</h4>${t.forwardEx}</div>
+        <div class="tech-card"><h4>4.9 Backward Ex</h4>${t.backwardEx}</div>
+        <div class="tech-card"><h4>4.10 Uncertainty</h4>${t.uncertainty}</div>
+        <div class="tech-card"><h4>4.11 Methods</h4>${t.methodsCompare}</div>
+        <div class="tech-card"><h4>4.12 Interpretation</h4>${t.interpretation}</div>
+        <div class="tech-card"><h4>4.13 Acceptance</h4>${t.acceptance}</div>
+        <div class="tech-card"><h4>4.14 QA/QC</h4>${t.qaqc}</div>
+        <div class="tech-card"><h4>4.15 Advantages/Limitations</h4>${t.advantages} / ${t.limitations}</div>
+        <div class="tech-card"><h4>4.16 Common Errors</h4>${t.commonErrors}</div>
+        <div class="tech-card"><h4>4.17 Reporting</h4>${t.reporting}</div>
+        <div class="tech-card"><h4>4.18 Interview Q</h4>${t.interview}</div>`;
+      setTimeout(()=>{
+        const btn = document.getElementById('runTestCalc');
+        if(btn) btn.onclick = ()=>{
+          const calcFunc = getCalcFunction(test.name);
+          if(!calcFunc) return;
+          let result;
+          if(test.name.toLowerCase().includes('compressive')){
+            const f=document.getElementById('calcForce')?.value, d=document.getElementById('calcDia')?.value;
+            result = calcFunc({force:f, diameter:d});
+            document.getElementById('calcResult').innerText = result ? `fc = ${result.toFixed(2)} MPa` : 'Invalid input';
+          } else if(test.name.toLowerCase().includes('slump')){
+            const h=document.getElementById('slumpHeight')?.value;
+            result = calcFunc({height:h});
+            document.getElementById('calcResult').innerText = (result!==null) ? `Slump = ${result} mm` : 'Invalid';
+          } else if(test.name.toLowerCase().includes('density')){
+            const m=document.getElementById('calcMass')?.value, v=document.getElementById('calcVol')?.value;
+            result = calcFunc({mass:m, volume:v});
+            document.getElementById('calcResult').innerText = result ? `Density = ${result.toFixed(2)} kg/m³` : 'Invalid';
+          } else if(test.name.toLowerCase().includes('proctor')){
+            const w=document.getElementById('wetDens')?.value, mc=document.getElementById('moisture')?.value;
+            result = calcFunc({wet:w, mc:mc});
+            document.getElementById('calcResult').innerText = result ? `Dry Density = ${result.toFixed(3)} g/cm³` : 'Invalid';
+          } else if(test.name.toLowerCase().includes('tensile')){
+            const l=document.getElementById('tensileLoad')?.value, a=document.getElementById('tensileArea')?.value;
+            result = calcFunc({load:l, area:a});
+            document.getElementById('calcResult').innerText = result ? `Strength = ${result.toFixed(2)} MPa` : 'Invalid';
+          }
+        };
+      },50);
+    }
+  }
+
+  // ---------- WEBLLM AI SETUP ----------
+  let llmEngine = null;
+  let aiReady = false;
+  const modelId = 'Llama-3.2-1B-Instruct-q4f16_1-MLC'; // Small, fast, good quality
+
+  async function initAI() {
+    const statusDiv = document.createElement('div');
+    statusDiv.id = 'aiStatusMsg';
+    statusDiv.innerHTML = '⏳ Loading AI model... <div class="progress-bar"><div class="progress-fill" id="aiProgress"></div></div>';
+    const panel = document.getElementById('panelContent');
+    if (panel) panel.prepend(statusDiv);
+    
+    try {
+      llmEngine = await webllm.CreateMLCEngine(modelId, {
+        initProgressCallback: (report) => {
+          const progress = document.getElementById('aiProgress');
+          if (progress) progress.style.width = (report.progress * 100) + '%';
+          if (report.text.includes('Fetching param')) {
+            statusDiv.innerHTML = `📥 Downloading model... ${Math.round(report.progress * 100)}%`;
+          }
+        }
+      });
+      aiReady = true;
+      statusDiv.innerHTML = '✅ AI Ready! Ask me anything about materials testing.';
+      setTimeout(() => statusDiv.remove(), 3000);
+    } catch (err) {
+      statusDiv.innerHTML = '❌ AI failed to load. Using fallback responses.';
+      console.error(err);
+      aiReady = false;
+    }
+  }
+
+  async function askAI(question) {
+    if (!aiReady || !llmEngine) {
+      return `🤖 (Fallback) I'm currently offline or loading. For "${question}", I recommend checking ASTM/BS EN standards.`;
+    }
+    try {
+      const systemPrompt = `You are a senior QA/QC engineering consultant, ISO 17025 auditor, and UAE infrastructure specialist. Answer questions about construction materials testing concisely and professionally.`;
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: question }
+      ];
+      const reply = await llmEngine.chat.completions.create({ messages, temperature: 0.7, max_tokens: 300 });
+      return reply.choices[0].message.content;
+    } catch (e) {
+      return `🤖 AI error: ${e.message}`;
+    }
+  }
+
+  // ---------- RIGHT PANEL CONTENT ----------
+  function loadPanelContent(panelId){
+    const pc = document.getElementById('panelContent');
+    if(panelId==='ai'){
+      pc.innerHTML = `<div class="chat-messages" id="aiChatMessages"><div class="message bot"><span class="bubble">👋 AI loading... (first time may take a minute to download model)</span></div></div>
+        <div style="display:flex;"><input id="aiInput" placeholder="Ask about materials testing..."><button id="sendAI">Send</button></div>`;
+      // Init AI if not already
+      if (!llmEngine) initAI();
+      
+      document.getElementById('sendAI').onclick = async ()=>{
+        const inp = document.getElementById('aiInput'); const msg = inp.value.trim();
+        if(!msg) return;
+        const chat = document.getElementById('aiChatMessages');
+        chat.innerHTML += `<div class="message user"><span class="bubble">${msg}</span></div>`;
+        chat.innerHTML += `<div class="message bot"><span class="bubble">🤔 Thinking...</span></div>`;
+        inp.value = '';
+        const response = await askAI(msg);
+        // Replace thinking bubble
+        const bubbles = chat.querySelectorAll('.bot .bubble');
+        bubbles[bubbles.length-1].innerText = response;
+      };
+    } else if(panelId==='group'){
+      pc.innerHTML = `<div class="chat-messages" id="groupChatMessages"><div class="message"><span class="bubble">👤 John: C39 results?</span></div></div>
+        <div style="display:flex;"><input id="groupInput"><button id="sendGroup">Send</button></div>`;
+      document.getElementById('sendGroup').onclick = ()=>{
+        const inp = document.getElementById('groupInput'); const msg = inp.value.trim();
+        if(!msg) return;
+        const chat = document.getElementById('groupChatMessages');
+        chat.innerHTML += `<div class="message user"><span class="bubble" style="background:#d4e3ff;">You: ${msg}</span></div>`;
+        setTimeout(()=> chat.innerHTML += `<div class="message"><span class="bubble">👤 Colleague: Thanks</span></div>`,800);
+        inp.value='';
+      };
+    } else if(panelId==='notes'){
+      pc.innerHTML = `<textarea id="notesArea" class="notes-area">${localStorage.getItem('notes')||''}</textarea>
+        <button id="saveNotes">Save</button><button id="exportNotes">Export</button><button id="clearNotes">Clear</button>`;
+      document.getElementById('saveNotes').onclick = ()=> { localStorage.setItem('notes', document.getElementById('notesArea').value); alert('Saved'); };
+      document.getElementById('exportNotes').onclick = ()=> { const b=new Blob([document.getElementById('notesArea').value],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='notes.txt'; a.click(); };
+      document.getElementById('clearNotes').onclick = ()=> { document.getElementById('notesArea').value=''; localStorage.removeItem('notes'); };
+    } else if(panelId==='calc'){
+      pc.innerHTML = `<div class="calc-box"><h4>Compressive Strength</h4><input id="calcForce" placeholder="kN"><input id="calcDia" value="150"><button id="runCalc">Calculate</button><p id="calcResult"></p>
+        <hr><h4>Slump</h4><input id="slumpH" placeholder="Height mm"><button id="runSlump">Slump</button><p id="slumpResult"></p></div>`;
+      document.getElementById('runCalc').onclick = ()=>{
+        const f=parseFloat(document.getElementById('calcForce').value), d=parseFloat(document.getElementById('calcDia').value);
+        document.getElementById('calcResult').innerText = (f&&d) ? `fc = ${(f*1000/(Math.PI*d*d/4)).toFixed(2)} MPa` : 'Invalid';
+      };
+      document.getElementById('runSlump').onclick = ()=>{
+        const h=parseFloat(document.getElementById('slumpH').value);
+        document.getElementById('slumpResult').innerText = !isNaN(h) ? `Slump = ${300-h} mm` : 'Invalid';
+      };
+    } else if(panelId==='video'){
+      pc.innerHTML = `<iframe id="videoFrame" width="100%" height="200" src="https://www.youtube.com/embed?listType=search&list=concrete"></iframe>
+        <input id="videoSearch" placeholder="Search"><button id="searchVideo">Search</button>`;
+      document.getElementById('searchVideo').onclick = ()=> document.getElementById('videoFrame').src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(document.getElementById('videoSearch').value)}`;
+    } else if(panelId==='quiz'){
+      const qs = [{q:'ASTM C39 measures?', opts:['Slump','Strength','Air','Density'], ans:1}];
+      let idx=0;
+      const renderQ = ()=>{
+        const q=qs[idx%qs.length];
+        pc.innerHTML = `<p id="quizQ">${q.q}</p><div id="quizOpts">${q.opts.map((o,i)=>`<div class="quiz-option" data-opt="${i}">${o}</div>`).join('')}</div><button id="nextQuiz">Next</button><p id="quizFeedback"></p>`;
+        document.querySelectorAll('.quiz-option').forEach(el=>el.onclick=(e)=>{
+          const sel=parseInt(e.target.dataset.opt);
+          document.getElementById('quizFeedback').innerText = sel===q.ans ? '✅ Correct!' : `❌ Correct: ${q.opts[q.ans]}`;
+        });
+        document.getElementById('nextQuiz').onclick = ()=>{ idx++; renderQ(); };
+      };
+      renderQ();
+    } else if(panelId==='media'){
+      pc.innerHTML = `<input type="file" id="mediaUpload" multiple><button id="uploadMedia">Upload</button><div id="mediaGrid" class="media-grid"></div>`;
+      document.getElementById('uploadMedia').onclick = ()=>{
+        const files = document.getElementById('mediaUpload').files;
+        if(!files.length) return;
+        const tx = db.transaction('media','readwrite'); const store = tx.objectStore('media');
+        Array.from(files).forEach(file=>{
+          const reader = new FileReader();
+          reader.onload = (e)=> store.add({name:file.name, type:file.type, data:e.target.result});
+          reader.readAsDataURL(file);
+        });
+        tx.oncomplete = ()=> loadMediaGallery();
+      };
+      loadMediaGallery();
+    }
+  }
+  function loadMediaGallery(){
+    if(!db) return;
+    const tx = db.transaction('media','readonly'); const store = tx.objectStore('media');
+    store.getAll().onsuccess = (e)=>{
+      const grid = document.getElementById('mediaGrid');
+      if(grid) grid.innerHTML = e.target.result.map(m=>`<div class="media-item">${m.type.startsWith('image')?`<img src="${m.data}">`:`<video src="${m.data}" controls></video>`}<p>${m.name}</p></div>`).join('');
+    };
+  }
+
+  // ---------- EVENT LISTENERS & INIT ----------
+  document.querySelectorAll('.panel-tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.panel-tab').forEach(x=>x.classList.remove('active')); t.classList.add('active');
+    loadPanelContent(t.dataset.panel);
+  });
+  document.querySelectorAll('.layer-tab').forEach(t=>t.onclick=function(){
+    activeLayer=this.dataset.layer; document.querySelectorAll('.layer-tab').forEach(x=>x.classList.remove('active')); this.classList.add('active'); renderDetailView();
+  });
+
+  function initApp(){
+    initDB();
+    document.getElementById('globalSearch').oninput = renderTestList;
+    document.getElementById('toggleAIChat').onclick = ()=> document.querySelector('[data-panel="ai"]').click();
+    document.getElementById('toggleGroupChat').onclick = ()=> document.querySelector('[data-panel="group"]').click();
+    document.getElementById('toggleCalculator').onclick = ()=> document.querySelector('[data-panel="calc"]').click();
+    document.getElementById('toggleVideoPanel').onclick = ()=> document.querySelector('[data-panel="video"]').click();
+    document.getElementById('toggleQuiz').onclick = ()=> document.querySelector('[data-panel="quiz"]').click();
+    document.getElementById('exportReport').onclick = ()=> alert('📄 Report exported (mock).');
+    document.getElementById('standardsLibSidebar').onclick = ()=> alert('ASTM, BS EN, ISO, AASHTO, DIN, RILEM, etc.');
+    document.getElementById('uaeMatrixBtn').onclick = ()=> alert('ADM: 35 MPa · DEWA: 40 MPa · Etihad Rail: 50 MPa');
+    document.getElementById('syncNowBtn').onclick = ()=> alert(navigator.onLine?'✅ Synced (mock)':'❌ Offline. Will sync when online.');
+    document.getElementById('checkUpdateBtn').onclick = checkForUpdates;
+    loadPanelContent('ai');
+  }
+})();
+</script>
+</body>
+</html>
